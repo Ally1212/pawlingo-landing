@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PawLingo · 读懂毛孩子的 AI 宠物翻译器</title>
+  <meta name="description" content="PawLingo 是一款面向猫狗家庭的 iOS 应用，用 AI 分析宠物声音、照片、视频和情绪日记，让每一次互动都变成可理解、可回看、可分享的陪伴记录。">
+  <meta property="og:title" content="PawLingo · 读懂毛孩子的 AI 宠物翻译器">
+  <meta property="og:description" content="AI 宠物翻译、情绪日记、声纹库、健康报告与短视频创作，一站式记录你和毛孩子的日常。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/pawlingo-icon.png">
+  <link rel="icon" href="assets/pawlingo-icon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PawLingo",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "iOS",
+    "description": "AI 宠物翻译、情绪日记、声纹库、健康报告与短视频创作工具。"
+  }
+  </script>
+  <style>
+    @font-face {
+      font-family: "TsangerJinKai02";
+      src: url("https://cdn.jsdelivr.net/gh/AlfredoSequeworthy/TsangerJinKai02@main/TsangerJinKai02-W04.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #f5f4ed;
+      --cream: #faf9f5;
+      --cream-2: #f8f8f5;
+      --bark: #2c2420;
+      --bark-soft: #635048;
+      --muted: #948880;
+      --line: #e4ded2;
+      --honey: #cc8b38;
+      --honey-soft: #fdf3e0;
+      --sage: #6b9e74;
+      --sage-soft: #e5f0e7;
+      --sky: #5b8fb9;
+      --sky-soft: #e3eff7;
+      --coral: #d97755;
+      --coral-soft: #fceae4;
+      --ink: #1b365d;
+      --serif: "TsangerJinKai02", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", Georgia, serif;
+      --ui: "Avenir Next", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 4%, #fdf3e0 0 12%, transparent 28%),
+        linear-gradient(135deg, #f5f4ed 0%, #f8f8f5 52%, #eee8db 100%);
+      color: var(--bark);
+      font-family: var(--serif);
+      line-height: 1.58;
+      letter-spacing: 0.2px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .page { overflow: hidden; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--paper) 86%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    }
+
+    .nav-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--ui);
+      font-weight: 700;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px #2c242017;
+    }
+
+    .brand-mark {
+      font-family: var(--ui);
+      font-size: 25px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--bark-soft);
+      font-family: var(--ui);
+      font-size: 14px;
+    }
+
+    .nav-links a:hover { color: var(--bark); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--bark);
+      color: var(--cream);
+      font-family: var(--ui);
+      font-weight: 700;
+      box-shadow: 0 14px 32px #2c24201f;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .pill:hover { transform: translateY(-2px); box-shadow: 0 18px 38px #2c24202a; }
+
+    .hero {
+      min-height: calc(100svh - 72px);
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      align-items: center;
+      gap: 64px;
+      padding: 52px 0 70px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 22px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf9f5b8;
+      color: var(--bark-soft);
+      font-family: var(--ui);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 0 5px var(--sage-soft);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(48px, 8vw, 96px);
+      line-height: 1.06;
+      font-weight: 400;
+      letter-spacing: 0;
+      animation: rise 780ms cubic-bezier(.2,.7,.1,1) both;
+    }
+
+    .lead {
+      max-width: 690px;
+      margin: 24px 0 0;
+      color: var(--bark-soft);
+      font-size: clamp(18px, 2vw, 22px);
+      animation: rise 780ms cubic-bezier(.2,.7,.1,1) 110ms both;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
+      animation: rise 780ms cubic-bezier(.2,.7,.1,1) 210ms both;
+    }
+
+    .ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--bark);
+      font-family: var(--ui);
+      font-weight: 700;
+      background: #faf9f5a8;
+    }
+
+    .proof {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 42px;
+      max-width: 680px;
+    }
+
+    .proof-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #faf9f5bd;
+    }
+
+    .proof-card strong {
+      display: block;
+      font-family: var(--ui);
+      font-size: 20px;
+      color: var(--bark);
+    }
+
+    .proof-card span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .phone-wrap {
+      position: relative;
+      justify-self: center;
+      animation: float-in 860ms cubic-bezier(.2,.7,.1,1) 140ms both;
+    }
+
+    .phone {
+      width: min(380px, 84vw);
+      aspect-ratio: 0.48;
+      padding: 14px;
+      border-radius: 42px;
+      background: #241f1c;
+      box-shadow: 0 34px 80px #2c242040;
+      transform: rotate(2.5deg);
+    }
+
+    .screen {
+      height: 100%;
+      border-radius: 32px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fbf7ef 0%, #f5ece1 48%, #f7f4ed 100%);
+      position: relative;
+      font-family: var(--ui);
+    }
+
+    .status {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      color: var(--bark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mock-content { padding: 8px 20px 20px; }
+    .mock-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+    .mini-logo {
+      font-size: 25px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+      color: var(--bark);
+    }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--honey-soft); display: grid; place-items: center; }
+
+    .pet-card {
+      border-radius: 26px;
+      padding: 18px;
+      background: linear-gradient(135deg, #ffffffcc, #ffffff78);
+      border: 1px solid #ffffffa8;
+      box-shadow: 0 18px 44px #2c24200d;
+    }
+
+    .pet-face {
+      height: 170px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 42%, #fff8eb 0 18%, transparent 19%),
+        radial-gradient(circle at 34% 34%, #cc8b38 0 7%, transparent 8%),
+        radial-gradient(circle at 66% 34%, #cc8b38 0 7%, transparent 8%),
+        linear-gradient(135deg, #fdf3e0, #e5f0e7);
+      font-size: 66px;
+    }
+
+    .translate-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--cream);
+      border: 1px solid var(--line);
+    }
+
+    .translate-box b { display: block; font-size: 16px; margin-bottom: 5px; }
+    .translate-box p { margin: 0; color: var(--bark-soft); font-size: 13px; line-height: 1.5; }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .action {
+      min-height: 70px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 22px;
+      box-shadow: inset 0 -10px 22px #00000010;
+    }
+
+    .action:nth-child(1) { background: var(--honey); }
+    .action:nth-child(2) { background: var(--sage); }
+    .action:nth-child(3) { background: var(--sky); }
+
+    section { padding: 92px 0; }
+    .section-head { max-width: 760px; margin-bottom: 34px; }
+    .label {
+      display: inline-flex;
+      margin-bottom: 12px;
+      color: var(--honey);
+      font-family: var(--ui);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.14;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .section-head p { margin: 16px 0 0; color: var(--bark-soft); font-size: 18px; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      min-height: 220px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #faf9f5cf;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .card:hover { transform: translateY(-4px); border-color: #cfbf9d; }
+    .icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      margin-bottom: 28px;
+      font-family: var(--ui);
+      font-size: 22px;
+    }
+
+    .card:nth-child(3n+1) .icon { background: var(--honey-soft); color: var(--honey); }
+    .card:nth-child(3n+2) .icon { background: var(--sage-soft); color: var(--sage); }
+    .card:nth-child(3n+3) .icon { background: var(--sky-soft); color: var(--sky); }
+    .card h3 { margin: 0 0 10px; font-size: 24px; font-weight: 400; }
+    .card p { margin: 0; color: var(--bark-soft); }
+
+    .strip {
+      border-block: 1px solid var(--line);
+      background:
+        linear-gradient(90deg, #faf9f5 0%, #fdf3e0 38%, #e5f0e7 100%);
+    }
+
+    .sell-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 34px;
+      align-items: stretch;
+    }
+
+    .big-quote {
+      padding: 32px;
+      border-radius: 8px;
+      background: var(--bark);
+      color: var(--cream);
+      min-height: 100%;
+    }
+
+    .big-quote h2 { color: var(--cream); }
+    .big-quote p { color: #e8ded0; font-size: 18px; }
+
+    .points { display: grid; gap: 12px; }
+    .point {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 22px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf9f5d6;
+    }
+
+    .num {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--honey);
+      color: white;
+      font-family: var(--ui);
+      font-weight: 800;
+    }
+
+    .point h3 { margin: 0 0 6px; font-size: 22px; font-weight: 400; }
+    .point p { margin: 0; color: var(--bark-soft); }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .step {
+      position: relative;
+      padding: 22px;
+      min-height: 190px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--cream);
+    }
+
+    .step span {
+      font-family: var(--ui);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--honey);
+      letter-spacing: .8px;
+    }
+
+    .step h3 { margin: 28px 0 8px; font-size: 23px; font-weight: 400; }
+    .step p { margin: 0; color: var(--bark-soft); font-size: 15px; }
+
+    .pricing {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      padding: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--cream);
+    }
+
+    .price-card.pro {
+      background: linear-gradient(145deg, var(--bark), #3c312b);
+      color: var(--cream);
+      border-color: #3c312b;
+    }
+
+    .price-card h3 { margin: 0 0 8px; font-size: 30px; font-weight: 400; }
+    .price-card p { margin: 0 0 20px; color: var(--bark-soft); }
+    .price-card.pro p { color: #eadfd2; }
+    .price-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .price-card li { padding-left: 22px; position: relative; }
+    .price-card li::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      position: absolute;
+      left: 0;
+      top: 10px;
+      border-radius: 50%;
+      background: var(--honey);
+    }
+
+    .faq {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #faf9f5cc;
+      padding: 20px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 20px;
+      color: var(--bark);
+    }
+
+    details p { color: var(--bark-soft); margin: 12px 0 0; }
+
+    footer {
+      padding: 42px 0 56px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--ui);
+      font-size: 14px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); filter: blur(8px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    @keyframes float-in {
+      from { opacity: 0; transform: translateY(24px) rotate(-2deg); }
+      to { opacity: 1; transform: translateY(0) rotate(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; padding-top: 42px; }
+      .phone-wrap { order: -1; }
+      .phone { width: min(330px, 82vw); transform: none; }
+      .feature-grid, .workflow, .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sell-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.pill) { display: none; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 28px, 1120px); }
+      .nav-inner { height: 64px; }
+      .brand-mark { display: none; }
+      .hero { min-height: auto; padding: 28px 0 56px; }
+      .lead { font-size: 17px; }
+      .proof, .feature-grid, .workflow, .pricing, .faq { grid-template-columns: 1fr; }
+      .hero-actions { align-items: stretch; }
+      .pill, .ghost { width: 100%; }
+      section { padding: 64px 0; }
+      .card, .point, .step, .price-card, .big-quote { padding: 20px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="nav">
+      <div class="shell nav-inner">
+        <a class="brand" href="#top" aria-label="PawLingo 首页">
+          <img src="assets/pawlingo-icon.png" alt="">
+          <span class="brand-mark">PawLingo</span>
+        </a>
+        <nav class="nav-links" aria-label="主要导航">
+          <a href="#features">功能</a>
+          <a href="#value">卖点</a>
+          <a href="#pricing">会员</a>
+          <a class="pill" href="#intro">了解产品</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <div class="shell hero">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>AI 宠物翻译 · 情绪记录 · 视频创作</div>
+          <h1>读懂毛孩子的每一个眼神、叫声和小动作。</h1>
+          <p class="lead">PawLingo 是面向猫狗家庭的 iOS 应用。它用 AI 分析声音、照片和视频，把日常互动沉淀成情绪日记、健康洞察和可分享的萌宠短片。</p>
+          <div class="hero-actions">
+            <a class="pill" href="#features">看核心功能</a>
+            <a class="ghost" href="#value">看产品卖点</a>
+          </div>
+          <div class="proof" aria-label="产品能力摘要">
+            <div class="proof-card"><strong>3 种输入</strong><span>声音、照片、视频都能分析</span></div>
+            <div class="proof-card"><strong>4 个主场景</strong><span>宠物、图鉴、视频、我的</span></div>
+            <div class="proof-card"><strong>Pro 权益</strong><span>健康报告与更高创作额度</span></div>
+          </div>
+        </div>
+
+        <div class="phone-wrap" aria-label="PawLingo 应用界面示意">
+          <div class="phone">
+            <div class="screen">
+              <div class="status"><span>9:41</span><span>5G 100%</span></div>
+              <div class="mock-content">
+                <div class="mock-top">
+                  <div class="mini-logo">PawLingo</div>
+                  <div class="avatar">🐾</div>
+                </div>
+                <div class="pet-card">
+                  <div class="pet-face">🐶</div>
+                  <div class="translate-box">
+                    <b>它可能在说：想出去玩</b>
+                    <p>尾巴快速摆动，耳朵放松，情绪偏兴奋。建议带它短暂散步或互动。</p>
+                  </div>
+                  <div class="action-grid" aria-hidden="true">
+                    <div class="action">🎙</div>
+                    <div class="action">📷</div>
+                    <div class="action">🎬</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="intro" class="strip">
+        <div class="shell sell-grid">
+          <div class="big-quote">
+            <span class="label">Project Description</span>
+            <h2>PawLingo 把“猜宠物心情”变成一个可持续的陪伴系统。</h2>
+            <p>它不是单次玩具式翻译，而是围绕宠物档案、每日互动、历史回顾、健康报告和视频分享建立完整闭环：看懂当下，记录长期变化，再把有趣瞬间做成内容。</p>
+          </div>
+          <div class="points">
+            <div class="point">
+              <div class="num">01</div>
+              <div><h3>面向真实养宠日常</h3><p>从拍照、录音、短视频到宠物档案，功能围绕“今天它怎么了”这个高频问题展开。</p></div>
+            </div>
+            <div class="point">
+              <div class="num">02</div>
+              <div><h3>从互动到记录</h3><p>每次翻译都能进入图鉴与情绪轨迹，帮助主人回看宠物状态，而不是用完即走。</p></div>
+            </div>
+            <div class="point">
+              <div class="num">03</div>
+              <div><h3>从记录到表达</h3><p>Video Studio 把翻译结果转成模板短片，支持保存、本地分享和 TikTok 分享链路。</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="shell">
+          <div class="section-head">
+            <span class="label">Product Features</span>
+            <h2>六个功能模块，覆盖宠物理解、陪伴、复盘和分享。</h2>
+            <p>功能点来自当前 iOS 工程与会员权益文档，按用户能感知的产品价值整理。</p>
+          </div>
+          <div class="feature-grid">
+            <article class="card">
+              <div class="icon">🎙</div>
+              <h3>AI 宠物翻译</h3>
+              <p>支持语音、照片和最长 15 秒视频分析，识别宠物表情、声音与行为，输出更容易理解的情绪解释。</p>
+            </article>
+            <article class="card">
+              <div class="icon">🐾</div>
+              <h3>宠物档案</h3>
+              <p>为猫狗建立独立档案，切换不同宠物查看互动记录。免费用户最多 2 只，Pro 用户最多 4 只。</p>
+            </article>
+            <article class="card">
+              <div class="icon">📊</div>
+              <h3>情绪图鉴</h3>
+              <p>按周或月回看主导情绪、翻译次数、代表记录和情绪排行，让陪伴变化有迹可循。</p>
+            </article>
+            <article class="card">
+              <div class="icon">🔊</div>
+              <h3>声纹库</h3>
+              <p>内置猫狗常用互动声音，覆盖叫来、开饭、逗玩、安抚、吸引注意和警告等场景。</p>
+            </article>
+            <article class="card">
+              <div class="icon">🩺</div>
+              <h3>AI 健康报告</h3>
+              <p>Pro 用户可查看健康评分、情绪分析、异常提醒和 AI 建议，把情绪记录延伸为照护参考。</p>
+            </article>
+            <article class="card">
+              <div class="icon">🎬</div>
+              <h3>Video Studio</h3>
+              <p>选择模板生成萌宠短片，支持字幕、标签、水印控制、保存本地和分享到 TikTok 等创作流程。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="value" class="strip">
+        <div class="shell">
+          <div class="section-head">
+            <span class="label">Selling Points</span>
+            <h2>卖点不是“AI 很强”，而是把养宠关系做得更清楚、更有记忆点。</h2>
+          </div>
+          <div class="workflow">
+            <article class="step">
+              <span>VALUE 01</span>
+              <h3>输入门槛低</h3>
+              <p>用户只需录音、拍照或录一段短视频，就能进入核心体验，适合高频碎片化使用。</p>
+            </article>
+            <article class="step">
+              <span>VALUE 02</span>
+              <h3>解释更像照护建议</h3>
+              <p>翻译结果围绕情绪、行为和下一步互动建议组织，比一句拟人化文案更有帮助。</p>
+            </article>
+            <article class="step">
+              <span>VALUE 03</span>
+              <h3>长期数据有价值</h3>
+              <p>情绪日记、勋章和历史趋势让产品沉淀关系资产，提升用户留存理由。</p>
+            </article>
+            <article class="step">
+              <span>VALUE 04</span>
+              <h3>天然适合传播</h3>
+              <p>视频模板把翻译结果包装成可分享内容，连接宠物陪伴与短视频表达。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing">
+        <div class="shell">
+          <div class="section-head">
+            <span class="label">Membership</span>
+            <h2>免费可体验核心闭环，Pro 面向高频养宠与内容创作用户。</h2>
+          </div>
+          <div class="pricing">
+            <article class="price-card">
+              <h3>免费版</h3>
+              <p>适合首次体验 PawLingo 的主人。</p>
+              <ul>
+                <li>未登录每日 3 次翻译互动</li>
+                <li>登录后每日 5 次互动</li>
+                <li>最多 2 只宠物档案</li>
+                <li>每日 1 次视频生成</li>
+                <li>视频导出保留 PawLingo 水印</li>
+              </ul>
+            </article>
+            <article class="price-card pro">
+              <h3>PawLingo Pro</h3>
+              <p>适合多宠家庭、健康追踪和更高频视频创作。</p>
+              <ul>
+                <li>无限宠物互动与翻译</li>
+                <li>最多 4 只宠物档案</li>
+                <li>AI 健康报告与建议</li>
+                <li>每日 5 次视频生成</li>
+                <li>无水印导出、完整情绪日记与云端备份</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="shell">
+          <div class="section-head">
+            <span class="label">FAQ</span>
+            <h2>常见问题</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>PawLingo 是什么？</summary>
+              <p>PawLingo 是一款 iOS 宠物陪伴应用，用 AI 分析猫狗的声音、照片和视频，并把互动记录沉淀成图鉴、日记、健康报告和短视频作品。</p>
+            </details>
+            <details>
+              <summary>它只做“宠物翻译”吗？</summary>
+              <p>不是。翻译是入口，后续还有宠物档案、情绪趋势、声纹库、勋章、健康报告和 Video Studio。</p>
+            </details>
+            <details>
+              <summary>健康报告是免费的吗？</summary>
+              <p>当前产品口径中，AI 健康报告是 PawLingo Pro 权益。</p>
+            </details>
+            <details>
+              <summary>视频能力支持什么？</summary>
+              <p>Video Studio 支持模板化生成宠物短片、字幕与标签处理、保存本地，以及 TikTok 或系统分享路径。</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="shell footer-inner">
+        <span>© 2026 PawLingo. AI-powered pet companion for iOS.</span>
+        <span>Built as a static landing page with GitHub Pages.</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
